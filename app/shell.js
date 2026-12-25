@@ -18,7 +18,7 @@ export function load() { let s; try { s = JSON.parse(localStorage.getItem(KEY));
 export function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch { return false; } }
 export const getJson = async f => { const r = await fetch(f); if (!r.ok) throw new Error(f + ' did not load'); return r.json(); };
 
-const RENAME = { '014fe943c': 'Tag 70', '007311a1a': 'Maxine', '02a6a8de6': 'Kayle', '029e31937': 'Trip', '018fb14a0': 'Blacky and Becky', '0061e61ce': 'Two house cats', '0162ff4ad': 'Ganasai' };
+const RENAME = { 'pet-03': 'Two house cats', 'pet-04': 'Maxine', 'pet-06': 'Tag 70', 'pet-07': 'Ganasai', 'pet-08': 'Blacky and Becky', 'pet-13': 'Trip', 'pet-14': 'Kayle' };
 // Demo bills: the need follows the listing facts, the amounts are made up.
 export function bill(p) {
   if (p.Sterilized === 2) return [p.Quantity > 1 ? 'Spay and neuter' : p.Gender === 1 ? 'Neuter' : 'Spay', (p.Gender === 1 ? 150 : 200) * p.Quantity];

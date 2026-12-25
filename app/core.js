@@ -44,6 +44,13 @@ export function month(visitors, base, matchLift, namedLift, rnd = Math.random) {
   const g = (share, l) => { const saw = Math.round(visitors * share); return [draw(saw, base * (1 + l), rnd), saw]; };
   return { match: g(SPLIT.match, matchLift), named: g(SPLIT.named, namedLift), none: g(SPLIT.none, 0) };
 }
+// Made-up gift sizes for test months: [total, total of squares].
+export function sizes(gave, rnd = Math.random) { let t = 0, q = 0; for (let i = 0; i < gave; i++) { const r = rnd(), a = r < .25 ? 5 : r < .65 ? 10 : r < .9 ? 20 : 50; t += a; q += a * a; } return [t, q]; }
+// Extra money given per 100 visitors, not counting the match, with a 95% range. More givers can still mean less money, so both are shown.
+export function money([totalM, squareM], sawM, [totalN, squareN], sawN) {
+  const a = totalM / sawM, b = totalN / sawN, s = 1.96 * Math.sqrt((squareM / sawM - a * a) / (sawM - 1) + (squareN / sawN - b * b) / (sawN - 1));
+  return { match: 100 * a, none: 100 * b, low: 100 * (a - b - s), mid: 100 * (a - b), high: 100 * (a - b + s) };
+}
 // What the sponsor may be told. The studies disagree on match v naming, so that comparison starts from no difference.
 export function advise(m) {
   const vsNone = lift(...m.match, ...m.none), vsNamed = m.named && lift(...m.match, ...m.named, { mean: 0, sd: 0.25 });

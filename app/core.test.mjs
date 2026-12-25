@@ -1,4 +1,4 @@
-import assert from 'node:assert'; import { matchFor, heldRescuers, lift, month, advise, pickArm, fee, PAY, FUND, RUNNING, GRANT, SPLIT } from './core.js';
+import assert from 'node:assert'; import { money, sizes, matchFor, heldRescuers, lift, month, advise, pickArm, fee, PAY, FUND, RUNNING, GRANT, SPLIT } from './core.js';
 const g = (giver, pet, rescuer, match, device = giver) => ({ giver, pet, rescuer, match, device }), ask = (amount, o = {}) => ({ amount, giver: 'me', pet: 'p', rescuer: 'r', ...o });
 assert.equal(matchFor(ask(10), [], 1000), 10);
 assert.equal(matchFor(ask(50), [], 1000), 20, 'giver cap');
@@ -14,6 +14,9 @@ assert.equal(fee(10, 'E-wallet'), .15); assert.equal(fee(20, 'Online banking'), 
 for (const m of Object.keys(PAY)) { const a = Math.max(10, PAY[m].from), gifts = FUND * (1 - RUNNING - GRANT) / a / SPLIT.match; assert(gifts * fee(a, m) + 125 < FUND * RUNNING, m + ' fees exceed the running share'); }
 // Real study counts (Karlan & List 2007): 736 of 33,396 with a match, 298 of 16,687 without.
 const k = lift(736, 33396, 298, 16687); assert(k.verdict === 'worked' && k.mid > .15 && k.mid < .28, JSON.stringify(k));
+// Money in the same study: $32,289.70 from 33,396 letters with a match, $13,571 from 16,687 without (research/donors.py gives +0.15 [-0.003, +0.311] a letter).
+const d = money([32289.7, 2714144.69], 33396, [13571, 1126577], 16687); assert.deepEqual([d.mid, d.low, d.high].map(x => x.toFixed(2)), ['15.36', '-0.33', '31.06']);
+{ let s = 7, inside = 0; const r = () => (s = s * 48271 % 2147483647) / 2147483647; for (let i = 0; i < 2000; i++) { const m = month(50000, .02, 0, 0, r), x = money(sizes(m.match[0], r), m.match[1], sizes(m.none[0], r), m.none[1]); inside += x.low <= 0 && x.high >= 0; } assert(inside > 1860 && inside < 1940, 'money range holds the truth ' + inside / 20 + '%'); console.log('money range holds the truth', inside / 20 + '%'); }
 assert.throws(() => lift(5, 3, 1, 10)); assert.throws(() => lift(1.5, 3, 1, 10));
 assert.equal(advise({ match: [736, 33396], none: [298, 16687] }).say, 'works');
 assert.deepEqual([0, .59, .6, .79, .8, .999].map(pickArm), ['match', 'match', 'named', 'named', 'none', 'none']);
