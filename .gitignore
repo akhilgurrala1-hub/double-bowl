@@ -1,0 +1,12 @@
+data-private/
+research/data/
+.venv/
+node_modules/
+app/photos/
+.vercel
+video/*.mp4
+video/1-give.png
+app/pets.json
+PROGRESS.md
+Draft writeup.md
+.playwright-mcp/

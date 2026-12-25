@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Double Bowl: small gifts for pets still waiting</title><meta name="description" content="Give RM10 to a shelter pet likely to wait longest. A sponsor doubles it, and the money goes to the vet clinic."><meta name="robots" content="noindex"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path d='M1 6h18l-3 12H4z' fill='%230c5a45'/></svg>"><link rel="preload" href="fonts/schibsted-var.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css"></head><body>
+<main id="main"><section><div class="wrap"><h1 id="head"></h1><div class="give" id="give"></div></div></section>
+<section class="tint"><div class="wrap"><h2 id="lh"></h2><p class="soft" id="lt" style="margin-top:10px"></p><div class="pets" id="pets"></div></div></section>
+<section><div class="wrap"><h2 id="mh"></h2><div class="cols three" id="steps"></div></div></section></main>
+<div class="demo" lang="en"><div class="wrap"><span>For judges, see the page as a visitor who gets:</span><button data-arm="match">A match</button><button data-arm="named">The sponsor’s name only</button><button data-arm="none">No sponsor</button><button id="reset">Clear my test gifts</button></div></div>
+<dialog id="pay" aria-labelledby="payh"></dialog>
+<script type="module">
+import { matchFor, CAPS, PAY, fee, FUND, GRANT } from './core.js'; import { $, el, rm, load, save, getJson, prepare, w, CUTOFF, POOL } from './shell.js';
+let state = load(), pets = [], cur, amount = 10, method = 'E-wallet'; save(state); document.title = w.title;
+const paid = p => p.seeded + state.gifts.filter(g => g.pet === p.id).reduce((s, g) => s + g.amount + g.match, 0);
+const left = p => Math.max(0, p.cost - paid(p)), can = p => p.risk >= CUTOFF && state.arm === 'match', need = p => w.needs?.[p.need] || p.need, facts = p => w.facts(p, w);
+const matched = (p, a) => can(p) ? matchFor({ amount: a, giver: 'me', pet: p.id, rescuer: 'r' + p.id }, state.gifts, Math.min(left(p) - a, POOL - state.gifts.reduce((s, g) => s + g.match, 0))) : 0;
+const bowl = (v, col, id) => { const h = Math.min(1, .18 + v / 28) * 44; return `<svg viewBox="0 0 128 66" aria-hidden="true"><clipPath id="${id}"><path d="M8 14h112l-16 46a6 6 0 0 1-6 4H30a6 6 0 0 1-6-4z"/></clipPath><g clip-path="url(#${id})"><rect width="128" height="66" fill="#dbe4df"/><rect width="128" height="66" y="${v ? 62 - h : 66}" fill="${col}"/></g><path d="M4 14h120" stroke="#17211d" stroke-width="4" stroke-linecap="round"/></svg>`; };
+// Nothing outside the judges' bar may mention the sponsor to a visitor in the "none" group, or the comparison is spoiled.
+function frame() { $('#lh').textContent = w.list; $('#lt').textContent = w.listText + (state.arm === 'match' ? w.listMatch : ''); $('#mh').textContent = w.money; $('#steps').replaceChildren(...[w.s1, w.s2[state.arm], w.s3].map(([h, t]) => el('div', {}, el('h3', { textContent: h }), el('p', { textContent: t })))); }
+function show() {
+  const p = cur, l = left(p), opts = [5, 10, 20, 50].filter(a => a <= l); if (l && !opts.length) opts.push(l); if (!opts.includes(amount)) amount = opts.includes(10) ? 10 : opts[0]; const m = l ? matched(p, amount) : 0, pct = Math.min(100, paid(p) / p.cost * 100);
+  $('#head').textContent = can(p) ? w.headMatch : w.head;
+  const f = el('form'); f.innerHTML = `<div><h2 id="nm" tabindex="-1"></h2><p class="soft" id="fx"></p></div><p>${w.risk(Math.round(p.risk * 100))}</p>${state.arm === 'named' && p.risk >= CUTOFF ? `<p><b>${w.named('RM' + (FUND * GRANT).toLocaleString('en-US'))}</b></p>` : ''}<div><p style="display:flex;justify-content:space-between;gap:12px;margin-bottom:8px"><b>${need(p)}</b><span>${w.of(rm(paid(p)), rm(p.cost))}</span></p><div class="bar" role="progressbar" aria-label="${w.barLabel}" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div></div>`;
+  $('#nm', f).textContent = p.name; $('#fx', f).textContent = facts(p);
+  if (!l) f.append(el('p', { innerHTML: `<b>${w.paid}</b> ${w.another}` }));
+  else {
+    f.insertAdjacentHTML('beforeend', `<fieldset><legend>${w.gift}</legend><div class="pick">${opts.map(a => `<label><input type="radio" name="a" value="${a}"${a === amount ? ' checked' : ''}><span>${rm(a)}</span></label>`).join('')}</div></fieldset><div class="bowls"><div>${bowl(amount, '#0c5a45', 'c1')}<b>${rm(amount)}</b>${w.you}</div>${can(p) ? `<div>${bowl(m, '#f0b429', 'c2')}<b>${rm(m)}</b>${w.sponsor}</div>` : ''}</div><button class="btn">${w.give(rm(amount))}</button>`);
+    if (can(p) && m < amount) f.append(el('p', { className: 'soft', textContent: left(p) - amount <= m ? w.stop : w.cap(rm(CAPS.giver)) }));
+    f.onchange = e => { amount = +e.target.value; show(); $(`#give input[value="${amount}"]`).focus(); }; f.onsubmit = e => { e.preventDefault(); checkout(p, amount, matched(p, amount)); };
+  }
+  $('#give').replaceChildren(el('img', { src: p.src, alt: `${p.name}, ${facts(p)}` }), f);
+}
+function grid() { $('#pets').replaceChildren(...pets.filter(p => p !== cur).map(p => { const b = el('button', { className: 'pet', onclick: () => { cur = p; amount = 10; show(); grid(); $('#main').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); $('#nm').focus({ preventScroll: true }); } }, el('span', { className: 'ph' }, el('img', { src: p.src, alt: '', loading: 'lazy' })), el('b', { textContent: p.name }), el('small', { textContent: facts(p) })); b.append(el('span', { className: 'tag', textContent: !left(p) ? w.done : can(p) ? w.doubled : w.left(rm(left(p))) })); return b; })); }
+function checkout(p, a, m) {
+  const d = $('#pay'), ways = Object.keys(PAY).filter(x => a >= PAY[x].from); if (!ways.includes(method)) method = ways[0];
+  d.innerHTML = `<form method="dialog"><h2 id="payh">${w.test}</h2><table><tr><th scope="row">${w.gift}</th><td>${rm(a)}</td></tr>${m ? `<tr><th scope="row">${w.match}</th><td>${rm(m)}</td></tr>` : ''}<tr><th scope="row">${w.clinic}</th><td><b>${rm(a + m)}</b></td></tr></table><fieldset><legend>${w.pay}</legend><div class="pick">${ways.map(x => `<label><input type="radio" name="m" value="${x}"${x === method ? ' checked' : ''}><span>${w.ways[x]}</span></label>`).join('')}</div></fieldset><p class="soft" id="fee"></p><p class="soft">${w.safe}</p><button class="btn" value="ok">${w.ok(rm(a))}</button><button class="btn plain" value="">${w.back}</button></form>`;
+  const showFee = () => { method = new FormData($('form', d)).get('m'); $('#fee').textContent = w.fee(rm(fee(a, method))); }; showFee(); $('form', d).onchange = showFee;
+  $('form', d).onsubmit = e => { if (e.submitter?.value !== 'ok') return; e.preventDefault(); state.gifts.push({ pet: p.id, rescuer: 'r' + p.id, giver: 'me', device: 'me', amount: a, match: m, arm: state.arm, method }); const kept = save(state); show(); grid();
+    const box = el('div', {}, el('h2', { id: 'payh', textContent: w.thanks }), el('p', { textContent: `${w.sent(rm(a + m), p.name)} ${left(p) ? w.rest(rm(left(p))) : w.full}` })); if (!kept) box.append(el('p', { textContent: w.nosave })); box.append(el('button', { className: 'btn', textContent: w.next, onclick: () => { d.close(); $('#pets').scrollIntoView(); } })); d.replaceChildren(box); $('button', box).focus(); };
+  d.showModal();
+}
+function arms() { frame(); document.querySelectorAll('[data-arm]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.arm === state.arm); b.onclick = () => { state.arm = b.dataset.arm; save(state); arms(); show(); grid(); }; }); }
+$('#reset').onclick = () => { state.gifts = []; save(state); show(); grid(); };
+try { const [raw, model, states] = await Promise.all(['pets.json', 'model.json', 'states.json'].map(getJson)); pets = prepare([...state.added, ...raw], model).map(p => ({ ...p, place: states[p.State] || 'Malaysia' })); cur = pets.find(p => p.id === new URLSearchParams(location.search).get('pet')) || pets.find(p => p.id === '002efc654') || pets[0]; arms(); show(); grid(); }
+catch (e) { $('#give').replaceChildren(el('p', { className: 'err', style: 'padding:32px', textContent: 'The pets did not load. Check your connection and reload the page.' })); console.error(e); }
+</script></body></html>

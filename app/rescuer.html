@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rescuers: check how long a pet may wait | Double Bowl</title><meta name="description" content="Describe a rescued pet and see its chance of waiting more than 100 days for a home."><meta name="robots" content="noindex"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path d='M1 6h18l-3 12H4z' fill='%230c5a45'/></svg>"><link rel="preload" href="fonts/schibsted-var.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css"></head><body>
+<main id="main"><section><div class="wrap"><h1>Check how long your pet may wait</h1><p class="soft" style="margin-top:14px">Describe the listing. The answer updates as you type and nothing leaves this device.</p>
+<div class="cols"><form id="f" class="grid2" novalidate>
+<label class="f wide">Name<input class="t" name="Name" maxlength="40" autocomplete="off" value="Bintang"></label>
+<label class="f">Animal<select name="Type"><option value="1">Dog</option><option value="2">Cat</option></select></label>
+<label class="f">Age in months<input class="t" name="Age" type="number" min="0" max="255" value="30" inputmode="numeric"></label>
+<label class="f">Breed<select name="breed"><option value="mixed">Mixed</option><option value="one">One breed</option></select></label>
+<label class="f">Sex<select name="Gender"><option value="1">Male</option><option value="2">Female</option><option value="3">Mixed group</option></select></label>
+<label class="f">Adult size<select name="MaturitySize"><option value="1">Small</option><option value="2" selected>Medium</option><option value="3">Large</option><option value="4">Extra large</option></select></label>
+<label class="f">Coat<select name="FurLength"><option value="1">Short</option><option value="2">Medium</option><option value="3">Long</option></select></label>
+<label class="f">Vaccinated<select name="Vaccinated"><option value="1">Yes</option><option value="2">No</option><option value="3">Not sure</option></select></label>
+<label class="f">Dewormed<select name="Dewormed"><option value="1">Yes</option><option value="2">No</option><option value="3">Not sure</option></select></label>
+<label class="f">Spayed or neutered<select name="Sterilized"><option value="1">Yes</option><option value="2" selected>No</option><option value="3">Not sure</option></select></label>
+<label class="f">Health<select name="Health"><option value="1">Healthy</option><option value="2">Minor injury</option><option value="3">Serious injury</option></select></label>
+<label class="f">Pets in this listing<input class="t" name="Quantity" type="number" min="1" max="20" value="1" inputmode="numeric"></label>
+<label class="f">Adoption fee (RM)<input class="t" name="Fee" type="number" min="0" max="3000" value="0" inputmode="numeric"></label>
+<label class="f">Photos in the listing<input class="t" name="PhotoAmt" type="number" min="0" max="30" value="1" inputmode="numeric"></label>
+<label class="f">State<select name="State" id="state"></select></label>
+<label class="f wide">Description<textarea class="t" name="text" rows="4" maxlength="4000" style="font:inherit;padding:11px 12px;border:1px solid #8b9992;border-radius:10px;width:100%">Friendly with people and other dogs. Found near a market.</textarea></label>
+<label class="f wide">Photo for the giving page<input class="t" id="photo" type="file" accept="image/*"></label>
+<p class="err wide" id="err" role="alert"></p><button class="btn wide">Add to the giving page</button></form>
+<div class="card" id="out" aria-live="polite" style="position:sticky;top:20px"><p>Loading the model</p></div></div></div></section>
+<section class="tint"><div class="wrap"><h2>How far to trust this number</h2><div class="cols three"><div><h3>What it learned from</h3><p>14,993 past PetFinder.my listings. In all, 28 in 100 were still waiting after 100 days.</p></div><div><h3>How often it is right</h3><p>Of the fifth it ranked highest, 55 in 100 did wait that long. Ranking by age alone found 40 in 100.</p></div><div><h3>What it cannot tell you</h3><p>Why a pet waits. With six or more photos, 19 in 100 waited; with one, 33 in 100. That does not prove photos are the cause.</p></div></div></div></section></main>
+<script type="module">
+import { $, el, load, save, getJson, CUTOFF, bill, rm } from './shell.js'; import { longWait } from './core.js';
+const typical = { Type: 1, Age: 3, Breed1: 307, Breed2: 0, Gender: 1, Quantity: 1, MaturitySize: 2, FurLength: 1, Fee: 0, PhotoAmt: 3, VideoAmt: 0, Vaccinated: 2, Dewormed: 1, Sterilized: 2, Health: 1, words: 240, unnamed: false };
+const groups = { 'Age': ['Age'], 'Breed': ['Breed1', 'Breed2'], 'Sex': ['Gender'], 'Size and coat': ['MaturitySize', 'FurLength'], 'Vaccination': ['Vaccinated'], 'Deworming': ['Dewormed'], 'Spay or neuter': ['Sterilized'], 'Health': ['Health'], 'Group size': ['Quantity'], 'Adoption fee': ['Fee'], 'Number of photos': ['PhotoAmt'], 'Length of description': ['words'], 'Dog or cat': ['Type'] };
+const limits = { Age: ['Age', 0, 255], Quantity: ['Pets in this listing', 1, 20], Fee: ['Adoption fee', 0, 3000], PhotoAmt: ['Photos', 0, 30] };
+let model; const f = $('#f');
+function read() {
+  const d = Object.fromEntries(new FormData(f)), p = { VideoAmt: 0, Breed1: d.breed === 'mixed' ? 307 : 1, Breed2: 0, words: d.text.trim().length, unnamed: !d.Name.trim(), name: d.Name.trim() || null };
+  for (const k of ['Type', 'Gender', 'MaturitySize', 'FurLength', 'Vaccinated', 'Dewormed', 'Sterilized', 'Health', 'State']) p[k] = +d[k];
+  for (const [k, [label, lo, hi]] of Object.entries(limits)) { const v = d[k] === '' ? NaN : +d[k]; if (!Number.isInteger(v) || v < lo || v > hi) return { error: `${label} must be a whole number from ${lo} to ${hi}.` }; p[k] = v; }
+  return p;
+}
+function score() {
+  const p = read(); $('#err').textContent = p.error || ''; if (p.error) return;
+  const r = longWait(model, p), why = Object.entries(groups).map(([n, ks]) => [n, r - longWait(model, { ...p, ...Object.fromEntries(ks.map(k => [k, typical[k]])) })]).map(([n, v]) => [n, Math.round(v * 100)]).filter(x => x[1]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 4), [need, cost] = bill(p);
+  $('#out').innerHTML = `<div><span class="big">${Math.round(r * 100)} in 100</span><p style="margin-top:8px">pets with a listing like this wait more than 100 days.</p></div><div class="bar" aria-hidden="true"><i style="width:${r * 100}%"></i></div><h2 style="font-size:24px">${r >= CUTOFF ? 'A sponsor can match gifts' : 'Gifts are open, without a match'}</h2><p>${r >= CUTOFF ? 'This pet is in the fifth most likely to wait.' : `Matching starts at ${Math.ceil(CUTOFF * 100)} in 100, the fifth most likely to wait.`} First bill in this demo: ${need.toLowerCase()}, ${rm(cost)}.</p>${why.length ? `<table><caption style="text-align:left;font-weight:650;padding-bottom:4px">What moved the number, against a typical listing</caption>${why.map(([n, v]) => `<tr><th scope="row" style="font-weight:400">${n}</th><td>${v > 0 ? '+' : '−'}${Math.abs(v)}</td></tr>`).join('')}</table>` : ''}`;
+}
+// Shrink the photo so it fits in this browser's storage; drawing it again also drops location data.
+async function shrink(file) { const b = await createImageBitmap(file), k = Math.min(1, 720 / Math.max(b.width, b.height)), c = el('canvas', { width: Math.round(b.width * k), height: Math.round(b.height * k) }); c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .82); }
+f.onsubmit = async e => {
+  e.preventDefault(); const p = read(), file = $('#photo').files[0]; if (p.error) { $('#err').textContent = p.error; return; } if (!file) { $('#err').textContent = 'Choose a photo of the pet first.'; $('#photo').focus(); return; }
+  let photo; try { photo = await shrink(file); } catch { $('#err').textContent = 'That file could not be read as a photo. Try a JPG or PNG.'; return; }
+  const s = load(), id = 'own' + Date.now(); s.added = [{ ...p, id, photo }, ...s.added].slice(0, 5); if (!save(s)) { $('#err').textContent = 'This browser has no room to save the photo. Try a smaller one.'; return; } location.href = 'index.html?pet=' + id;
+};
+try { const [m, states] = await Promise.all([getJson('model.json'), getJson('states.json')]); model = m; $('#state').append(...Object.entries(states).map(([v, t]) => el('option', { value: v, textContent: t, selected: v === '41326' }))); f.oninput = score; score(); }
+catch (e) { $('#out').textContent = 'The model did not load. Check your connection and reload the page.'; console.error(e); }
+</script></body></html>
