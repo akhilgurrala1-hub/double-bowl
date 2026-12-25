@@ -1,9 +1,9 @@
 """Films the real app into double-bowl.mp4 and double-bowl.srt.
-Needs the app on http://127.0.0.1:8137, Google Chrome, and: playwright imageio-ffmpeg kokoro-onnx soundfile numpy.
-Usage: python make.py <folder with kokoro-v1.0.onnx and voices-v1.0.bin> [first beat, last beat to film for a quick look]"""
+Needs the app on http://127.0.0.1:8137, Google Chrome, an Apple Silicon Mac, and: playwright imageio-ffmpeg mlx-audio soundfile numpy.
+Usage: python make.py <folder for the voice clips> [first beat, last beat to film for a quick look]"""
 import sys, io, hashlib, subprocess, pathlib
 import numpy as np, soundfile as sf, imageio_ffmpeg
-from kokoro_onnx import Kokoro
+from mlx_audio.tts.utils import load_model
 from playwright.sync_api import sync_playwright
 from script import BEATS, STAGE
 
@@ -14,10 +14,10 @@ OUT = HERE / ('look.mp4' if len(sys.argv) > 3 else 'double-bowl.mp4')
 voice = None
 def speak(text):
     global voice
-    f = MODELS / f'{hashlib.md5(text.encode()).hexdigest()}.wav'
+    f = MODELS / f'{hashlib.md5(('UK_Charlotte ' + text).encode()).hexdigest()}.wav'
     if not f.exists():
-        voice = voice or Kokoro(str(MODELS / 'kokoro-v1.0.onnx'), str(MODELS / 'voices-v1.0.bin'))
-        a, rate = voice.create(text, voice='af_heart', speed=1.0, lang='en-us')
+        voice = voice or load_model('mlx-community/Ming-3.0-tts-0.5B-bf16'); rate = voice.sample_rate
+        a = np.concatenate([np.array(r.audio).reshape(-1) for r in voice.generate(text=text, voice='UK_Charlotte')])
         loud = np.flatnonzero(np.abs(a) > .01); sf.write(f, a[max(0, loud[0] - 600):loud[-1] + 1800], rate)
     return sf.read(f)
 

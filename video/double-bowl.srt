@@ -1,99 +1,99 @@
 1
-00:00:00,000 --> 00:00:03,033
+00:00:00,000 --> 00:00:03,433
 This is Seidi, a dog in Selangor, Malaysia.
 
 2
-00:00:03,133 --> 00:00:09,500
+00:00:03,533 --> 00:00:09,533
 About 54 in 100 pets with a listing like this wait more than 100 days for a home.
 
 3
-00:00:09,599 --> 00:00:12,200
+00:00:09,633 --> 00:00:12,233
 Until then, someone has to pay the vet.
 
 4
-00:00:12,300 --> 00:00:17,266
+00:00:12,333 --> 00:00:17,699
 A brand could double every small gift. But how would it know the match changed anything?
 
 5
-00:00:17,366 --> 00:00:20,233
+00:00:17,799 --> 00:00:20,566
 Double Bowl is a match that proves itself.
 
 6
-00:00:20,333 --> 00:00:24,066
+00:00:20,666 --> 00:00:24,599
 You pick a gift, and the sponsor’s bowl fills to the same level.
 
 7
-00:00:24,166 --> 00:00:29,633
+00:00:24,699 --> 00:00:30,066
 Ten ringgit becomes twenty. It goes to the clinic’s bill, never to anyone as cash.
 
 8
-00:00:29,733 --> 00:00:37,166
+00:00:30,166 --> 00:00:37,799
 E-wallets come first. On Billplz, online banking costs a flat RM1.25: an eighth of this gift.
 
 9
-00:00:37,266 --> 00:00:40,266
+00:00:37,899 --> 00:00:41,133
 The giving page works in Malay too.
 
 10
-00:00:40,366 --> 00:00:44,933
+00:00:41,233 --> 00:00:45,966
 Rescuers describe a pet and see its chance of a long wait as they type.
 
 11
-00:00:45,033 --> 00:00:52,966
+00:00:46,066 --> 00:00:53,600
 The model learned from 14,993 PetFinder.my listings, and it runs on the rescuer’s own phone.
 
 12
-00:00:53,066 --> 00:01:00,333
+00:00:53,700 --> 00:01:01,366
 Of the pets it ranks highest, 55 in 100 really did wait that long. Ranking by age finds 40.
 
 13
-00:01:00,433 --> 00:01:07,366
+00:01:01,466 --> 00:01:08,700
 Does matching even help? One big experiment said yes. Another said just naming the donor works better.
 
 14
-00:01:07,466 --> 00:01:11,766
+00:01:08,799 --> 00:01:13,533
 So we test it every month. Every visitor is put in a group at random.
 
 15
-00:01:11,866 --> 00:01:18,800
+00:01:13,633 --> 00:01:20,533
 Three in five see the match. One in five sees only the sponsor’s name. One in five sees no sponsor.
 
 16
-00:01:18,900 --> 00:01:22,966
+00:01:20,633 --> 00:01:24,833
 The report can then estimate how many gifts the match really caused.
 
 17
-00:01:23,066 --> 00:01:27,966
+00:01:24,933 --> 00:01:30,500
 In this test month the match works, and the report says keep matching.
 
 18
-00:01:28,066 --> 00:01:33,133
+00:01:30,599 --> 00:01:36,299
 In this one the match does nothing, and the report says: we can’t tell yet.
 
 19
-00:01:33,233 --> 00:01:37,633
+00:01:36,399 --> 00:01:40,833
 Try to catch it lying. Run a thousand months in which the match does nothing.
 
 20
-00:01:37,733 --> 00:01:45,833
+00:01:40,933 --> 00:01:48,566
 A report that trusts published research claims success almost every time. Ours, about 4 times in 100.
 
 21
-00:01:45,933 --> 00:01:51,433
+00:01:48,666 --> 00:01:54,833
 Guessing which donors a match would persuade failed our test, so it is not in the product.
 
 22
-00:01:51,533 --> 00:01:56,466
+00:01:54,933 --> 00:01:59,799
 Everything runs in the visitor’s browser, so hosting and the model cost nothing.
 
 23
-00:01:56,566 --> 00:02:03,900
+00:01:59,899 --> 00:02:07,299
 If 2 in 100 visitors give RM10, a thousand visitors raise RM320 for vet bills.
 
 24
-00:02:04,000 --> 00:02:10,100
+00:02:07,399 --> 00:02:13,699
 Payments, bills and the sponsor are simulated here. The pets, the model and the maths are real.
 
 25
-00:02:10,200 --> 00:02:16,966
+00:02:13,799 --> 00:02:21,299
 Next: one clinic, one sponsor, and one month with real givers.

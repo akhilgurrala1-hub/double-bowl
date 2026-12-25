@@ -6,7 +6,7 @@ RANK = '<h2>In each top fifth, how many waited over 100 days</h2><div class="bar
 STUDIES = '<h2>Published experiments disagree</h2><div class="three two"><div class="g0"><h3>A match helps</h3><p>50,083 letters to past donors in the US. Karlan and List, 2007</p></div><div class="g1"><h3>Naming the donor works better</h3><p>25,000 letters to opera-goers in Germany. Huck, Rasul and Shephard, 2013</p></div></div>'
 COST = '<h2>For every 1,000 visitors</h2><div class="three"><div class="g0"><b>RM0</b><p>hosting and model cost</p></div><div class="g1"><b>RM200</b><p>in gifts</p></div><div class="g2"><b>RM120</b><p>in matches</p></div></div><p class="note g1">If 2 in 100 visitors give RM10 to a pet that can be matched. The 2 is an assumption, not a measurement.</p>'
 FAILED = '<h2>Tested, failed, left out</h2><ul><li class="g0">Guessing which donors a match would persuade</li><li class="g1">Holding rescuers whose givers support only them: it caught half of the honest ones</li></ul>'
-END = f'{BOWLS}<h1>Double Bowl</h1><h3>A match that proves itself</h3><p class="note">Pet photos and listing facts: PetFinder.my. Donor experiment: Karlan and List (2007), CC BY 4.0.<br>Computer voice: Kokoro. Payments, bills, clinics and the sponsor are simulated.</p>'
+END = f'{BOWLS}<h1>Double Bowl</h1><h3>A match that proves itself</h3><p class="note">Pet photos and listing facts: PetFinder.my. Donor experiment: Karlan and List (2007), CC BY 4.0.<br>Computer voice: Ming 3.0. Payments, bills, clinics and the sponsor are simulated.</p>'
 FORM, OUT = '#give form', '#out'
 
 BEATS = [
